@@ -1,21 +1,17 @@
-import os
 import asyncio
 import subprocess
-import uuid
 from pathlib import Path
 
 DOWNLOAD_DIR = Path("downloads")
 DOWNLOAD_DIR.mkdir(exist_ok=True)
 
 
-async def download_direct(url: str):
-    filename = f"{uuid.uuid4().hex}.download"
-    output = DOWNLOAD_DIR / filename
-
+async def download_media(url):
     process = await asyncio.create_subprocess_exec(
         "yt-dlp",
         "--no-playlist",
-        "-o", str(output),
+        "--no-progress",
+        "-o", "downloads/%(title).100s.%(ext)s",
         url,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE
@@ -26,32 +22,13 @@ async def download_direct(url: str):
     if process.returncode != 0:
         raise RuntimeError(error.decode(errors="replace"))
 
-    return str(output)
-
-
-async def download_youtube(url: str, quality="best"):
-    filename = str(DOWNLOAD_DIR / "%(title).100s.%(ext)s")
-
-    process = await asyncio.create_subprocess_exec(
-        "yt-dlp",
-        "-f", quality,
-        "-o", filename,
-        url,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE
+    files = sorted(
+        DOWNLOAD_DIR.iterdir(),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True
     )
 
-    _, error = await process.communicate()
+    if not files:
+        raise RuntimeError("Downloaded file not found")
 
-    if process.returncode != 0:
-        raise RuntimeError(error.decode(errors="replace"))
-
-    return True
-
-
-def get_downloaded_files():
-    return [
-        str(file)
-        for file in DOWNLOAD_DIR.iterdir()
-        if file.is_file()
-    ]
+    return str(files[0])
