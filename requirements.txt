@@ -8,3 +8,10 @@ requests
 Pillow
 hachoir
 psutil
+yt-dlp
+aria2p
+mega.py
+google-api-python-client
+google-auth
+google-auth-oauthlib
+python-magic
