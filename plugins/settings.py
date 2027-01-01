@@ -1,31 +1,41 @@
 DEFAULT_SETTINGS = {
-    "video_watermark": False,
-    "thumbnail_watermark": False,
-    "metadata_enabled": False,
+    # YouTube
+    "youtube_quality": "best",
+    "youtube_audio_only": False,
+    "youtube_playlist": False,
+
+    # Leech / Download
+    "download_mode": "leech",
+    "upload_as_document": True,
+    "custom_filename": True,
+
+    # Torrent
+    "torrent_enabled": True,
+
+    # Cloud downloads
+    "mega_enabled": True,
+    "gdrive_enabled": True,
+    "dropbox_enabled": True,
+    "mediafire_enabled": True,
+
+    # Archive
+    "zip_extract_enabled": True,
+
+    # Audio
     "audio_remove_enabled": True,
     "audio_reorder_enabled": True,
-    "save_default_metadata": False,
+
+    # Video watermark
+    "video_watermark": False,
     "watermark_text": "",
     "watermark_position": "bottom_right",
     "watermark_opacity": 70,
     "watermark_size": 24,
+
+    # Thumbnail watermark
+    "thumbnail_watermark": False,
+
+    # Metadata
+    "metadata_enabled": False,
+    "save_default_metadata": False,
 }
-
-_user_settings = {}
-
-
-def get_settings(user_id):
-    return _user_settings.get(
-        user_id, DEFAULT_SETTINGS.copy()
-    )
-
-
-def update_setting(user_id, key, value):
-    if key not in DEFAULT_SETTINGS:
-        raise ValueError("Unknown setting")
-
-    settings = get_settings(user_id)
-    settings[key] = value
-    _user_settings[user_id] = settings
-
-    return settings
